@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="مسبحة إلكترونية: تسبيح بعد الصلاة 33 × 3" />
+    <title>تسبيح</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      :root {
+        --gold: #d4af37;
+        --gold-dark: #b58f1e;
+        --bg: #080806;
+        --text-light: #fdf6d5;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 24px;
+        padding: 16px;
+        background: radial-gradient(circle at center, #1a160a 0%, var(--bg) 70%);
+        font-family: "Noto Kufi Arabic", sans-serif;
+        color: var(--text-light);
+      }
+
+      /* The golden box */
+      .box {
+        position: relative;
+        width: 100%;
+        max-width: 600px;
+        padding: 50px 40px;
+        text-align: center;
+        background: linear-gradient(145deg, #111 0%, #000 100%);
+        border: 3px solid var(--gold);
+        border-radius: 20px;
+        box-shadow: 0 0 25px rgba(212, 175, 55, 0.4),
+          inset 0 0 15px rgba(212, 175, 55, 0.2);
+      }
+
+      .box::before,
+      .box::after {
+        content: "";
+        position: absolute;
+        width: 40px;
+        height: 40px;
+        border: 3px solid var(--gold);
+        transform: rotate(45deg);
+      }
+
+      .box::before {
+        top: 15px;
+        left: 15px;
+        border-top: none;
+        border-left: none;
+      }
+
+      .box::after {
+        bottom: 15px;
+        right: 15px;
+        border-bottom: none;
+        border-right: none;
+      }
+
+      #status {
+        min-height: 3.5em;
+        margin: 20px 0 10px;
+        font-size: clamp(1.3rem, 5vw, 2rem);
+        font-weight: 600;
+        line-height: 1.6;
+        color: var(--gold);
+      }
+
+      #status.pop {
+        animation: pop 0.25s ease-out;
+      }
+
+      /* Progress: 0 → 100 */
+      .progress {
+        height: 8px;
+        margin: 0 auto 30px;
+        background: #222;
+        border-radius: 4px;
+        overflow: hidden;
+      }
+
+      .progress-bar {
+        width: 0%;
+        height: 100%;
+        background: linear-gradient(90deg, var(--gold-dark), var(--gold));
+        transition: width 0.3s ease;
+      }
+
+      .total {
+        margin: -20px 0 24px;
+        font-size: 0.9rem;
+        opacity: 0.7;
+      }
+
+      .buttons {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+
+      button {
+        padding: 12px 40px;
+        font-family: inherit;
+        font-size: 1.1rem;
+        font-weight: 600;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+
+      #startBtn {
+        color: #000;
+        background: linear-gradient(145deg, var(--gold), var(--gold-dark));
+        box-shadow: 0 0 15px rgba(212, 175, 55, 0.3);
+      }
+
+      #startBtn:hover:not(:disabled) {
+        background: linear-gradient(145deg, #e6c75a, var(--gold));
+        transform: scale(1.05);
+        box-shadow: 0 0 25px rgba(212, 175, 55, 0.5);
+      }
+
+      #stopBtn {
+        color: var(--gold);
+        background: transparent;
+        border: 2px solid var(--gold);
+      }
+
+      button:disabled {
+        background: #555;
+        color: #ccc;
+        border-color: #555;
+        cursor: not-allowed;
+        box-shadow: none;
+      }
+
+      .credit {
+        font-size: 0.85rem;
+        color: var(--gold);
+        text-decoration: none;
+        opacity: 0.8;
+      }
+
+      .credit:hover {
+        opacity: 1;
+        text-shadow: 0 0 10px rgba(212, 175, 55, 0.8);
+      }
+
+      @keyframes pop {
+        from {
+          transform: scale(0.95);
+          opacity: 0.6;
+        }
+        to {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .box {
+          padding: 40px 20px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <main class="box">
+      <h1 id="status" aria-live="polite">ابدأ التسبيح</h1>
+
+      <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+      <p class="total" id="total">0 / 100</p>
+
+      <div class="buttons">
+        <button id="startBtn" type="button">ابدأ</button>
+        <button id="stopBtn" type="button" disabled>إيقاف</button>
+      </div>
+    </main>
+
+    <a class="credit" href="https://programmingadvices.com" target="_blank" rel="noopener">
+      Activity — ProgrammingAdvices.com
+    </a>
+
+    <script>
+      // Each phase: the phrase, how many times to repeat it, and its color.
+      const PHASES = [
+        { text: "سبحان الله", times: 33, color: "#ffffff" },
+        { text: "الحمد لله", times: 33, color: "#ff6b6b" },
+        { text: "الله أكبر", times: 33, color: "#d4af37" },
+        {
+          text: "لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير",
+          times: 1,
+          color: "#4ade80",
+        },
+      ];
+      const TOTAL = PHASES.reduce((sum, p) => sum + p.times, 0); // 100
+      const STEP_MS = 500;
+
+      const status = document.getElementById("status");
+      const startBtn = document.getElementById("startBtn");
+      const stopBtn = document.getElementById("stopBtn");
+      const progressBar = document.getElementById("progressBar");
+      const progress = progressBar.parentElement;
+      const totalLabel = document.getElementById("total");
+
+      let intervalId = null;
+      let phase = 0; // index in PHASES
+      let count = 0; // repetitions done in the current phase
+      let done = 0;  // repetitions done overall
+
+      function render(text, color) {
+        status.textContent = text;
+        status.style.color = color;
+        status.classList.remove("pop");
+        void status.offsetWidth; // restart the animation
+        status.classList.add("pop");
+
+        const percent = Math.round((done / TOTAL) * 100);
+        progressBar.style.width = percent + "%";
+        progress.setAttribute("aria-valuenow", percent);
+        totalLabel.textContent = done + " / " + TOTAL;
+      }
+
+      function step() {
+        const current = PHASES[phase];
+        count++;
+        done++;
+
+        const label = current.times > 1 ? current.text + " - " + count : current.text;
+        render(label, current.color);
+
+        if (count === current.times) {
+          phase++;
+          count = 0;
+        }
+
+        if (phase === PHASES.length) {
+          stop();
+          setTimeout(() => render("في ميزان حسناتكم 🤲", "#d4af37"), 1500);
+        }
+      }
+
+      function start() {
+        phase = 0;
+        count = 0;
+        done = 0;
+        startBtn.disabled = true;
+        stopBtn.disabled = false;
+        step();
+        intervalId = setInterval(step, STEP_MS);
+      }
+
+      function stop() {
+        clearInterval(intervalId);
+        intervalId = null;
+        startBtn.disabled = false;
+        stopBtn.disabled = true;
+      }
+
+      startBtn.addEventListener("click", start);
+      stopBtn.addEventListener("click", stop);
+    </script>
+  </body>
+</html>
